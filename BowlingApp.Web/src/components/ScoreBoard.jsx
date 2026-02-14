@@ -1,9 +1,6 @@
 import React from 'react';
 
 const ScoreBoard = ({ gameData, activePlayerIndex, onFrameClick }) => {
-    // gameData expected structure: { players: [{ name: '...', frames: [{ roll1: 5, roll2: 4, score: 9 }, ...] }] }
-
-    // Default structure if no gameData is passed (or for initial empty state)
     const players = gameData?.players || [];
 
     return (
@@ -83,7 +80,7 @@ const ScoreBoard = ({ gameData, activePlayerIndex, onFrameClick }) => {
                             );
                         })
                     ) : (
-                        /* Default empty rows for visual structure if no players yet - optional but good for "empty" state */
+
                         <tr>
                             <td colSpan="12" className="p-4 text-center text-gray-400 italic">
                                 No players added yet.

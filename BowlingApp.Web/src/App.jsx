@@ -121,7 +121,15 @@ function App() {
         setGame({ ...game, players: newPlayers });
 
         // Mock Game Over Condition
-        const allFinished = newPlayers.every(p => p.frames.length >= 10 && (p.frames[9].roll2 !== null || p.frames[9].roll1 === 10)); // Simplified 10th frame check
+       const allFinished = newPlayers.every(p => {
+  const lastFrame = p.frames[9];
+  if (!lastFrame) return false;
+  if (lastFrame.roll1 === 10 || (lastFrame.roll1 + (lastFrame.roll2 || 0) === 10)) {
+    return lastFrame.roll3 !== null;
+  }
+  return lastFrame.roll2 !== null;
+});
+
         if (allFinished) {
           setIsGameOver(true);
         }

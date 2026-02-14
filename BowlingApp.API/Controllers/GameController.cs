@@ -16,9 +16,6 @@ namespace BowlingApp.API.Controllers
             _context = context;
         }
 
-        // ==============================
-        // CREATE GAME
-        // ==============================
         [HttpPost]
         public async Task<ActionResult<Game>> CreateGame([FromBody] List<string> playerNames)
         {
@@ -60,9 +57,6 @@ namespace BowlingApp.API.Controllers
             return await GetGame(game.Id);
         }
 
-        // ==============================
-        // GET GAME
-        // ==============================
         [HttpGet("{id}")]
         public async Task<ActionResult<Game>> GetGame(int id)
         {
@@ -77,9 +71,6 @@ namespace BowlingApp.API.Controllers
             return Ok(game);
         }
 
-        // ==============================
-        // ROLL
-        // ==============================
         [HttpPost("{gameId}/roll")]
         public async Task<IActionResult> Roll(int gameId, [FromBody] RollRequest request)
         {
@@ -97,20 +88,17 @@ namespace BowlingApp.API.Controllers
             var orderedPlayers = game.Players.OrderBy(p => p.Id).ToList();
             Player? player = null;
 
-            // 1️⃣ Try PlayerId (REAL DB ID)
             if (request.PlayerId.HasValue)
             {
                 player = orderedPlayers.FirstOrDefault(p => p.Id == request.PlayerId.Value);
             }
 
-            // 2️⃣ Try PlayerIndex (0-based)
             if (player == null && request.PlayerIndex.HasValue)
             {
                 if (request.PlayerIndex >= 0 && request.PlayerIndex < orderedPlayers.Count)
                     player = orderedPlayers[request.PlayerIndex.Value];
             }
 
-            // 3️⃣ Try PlayerName
             if (player == null && !string.IsNullOrWhiteSpace(request.PlayerName))
             {
                 player = orderedPlayers.FirstOrDefault(p =>
@@ -127,7 +115,6 @@ namespace BowlingApp.API.Controllers
             if (currentFrame == null)
                 return BadRequest("This player has finished the game.");
 
-            // Roll Logic
             if (currentFrame.Roll1 == null)
             {
                 currentFrame.Roll1 = request.Pins;
@@ -175,9 +162,6 @@ namespace BowlingApp.API.Controllers
             return Ok(game);
         }
 
-        // ==============================
-        // FRAME COMPLETE CHECK
-        // ==============================
         private bool IsFrameComplete(Frame f)
         {
             if (f.FrameNumber < 10)
@@ -192,9 +176,6 @@ namespace BowlingApp.API.Controllers
             return true;
         }
 
-        // ==============================
-        // SCORE CALCULATION
-        // ==============================
         private void CalculateScores(Game game)
         {
             foreach (var player in game.Players)
@@ -211,7 +192,7 @@ namespace BowlingApp.API.Controllers
 
                     if (i < 9)
                     {
-                        if (f.Roll1 == 10) // Strike
+                        if (f.Roll1 == 10) 
                         {
                             frameScore = 10 + GetNextRolls(frames, i, 2);
                         }
@@ -251,8 +232,8 @@ namespace BowlingApp.API.Controllers
 
     public class RollRequest
     {
-        public int? PlayerId { get; set; }      // REAL database ID only
-        public int? PlayerIndex { get; set; }   // 0-based index
+        public int? PlayerId { get; set; }     
+        public int? PlayerIndex { get; set; } 
         public string? PlayerName { get; set; }
         public int Pins { get; set; }
     }

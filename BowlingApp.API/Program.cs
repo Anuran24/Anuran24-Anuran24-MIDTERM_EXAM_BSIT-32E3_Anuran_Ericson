@@ -4,11 +4,9 @@ using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add DB Context
 builder.Services.AddDbContext<BowlingContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// FIX: Handle JSON Cycles and Indentation
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
